@@ -66,6 +66,48 @@ export type Column = {
 };
 
 export const columns: Column[] = [
+  {
+    slug: "azure-invoice-pdf-daicho",
+    title: "請求書PDFをAIで台帳に転記するには？ Azureで今回請求額と支払残高を読み分ける",
+    shortTitle: "請求書PDFから台帳の下書きを作る",
+    metaTitle: "請求書PDFをAIで台帳に転記する方法｜Azureの請求書モデル",
+    description: "Microsoftの公開サンプルには110ドルと610ドルが同じ請求書の金額として登場します。Azure AI Document Intelligenceで日本語の請求書を読み取り、今回請求額と繰越込み残高を別の列に転記する手順を紹介します。",
+    question: "請求書PDFから、今回の仕入額と支払残高を取り違えずに台帳を作れますか？",
+    answer: "Azure AI Document Intelligenceの請求書モデルを使うと、請求番号、今回請求額、支払残高を個別の項目として取り出せます。台帳にも別々の列を設け、元のPDFで各金額の見出しを確認します。前月からの繰越を含む残高をそのまま今月の仕入額にすると、過去の請求まで二重に数えてしまいます。",
+    keywords: ["請求書 PDF 台帳 転記", "Azure AI Document Intelligence 請求書", "請求書 AI OCR"],
+    published: "2026-12-16",
+    updated: "2026-12-16",
+    category: "AI活用",
+    icon: "sparkles",
+    readMinutes: 3,
+    body: [
+      { type: "h2", id: "two-amounts", text: "同じ請求書に110ドルと610ドル。台帳にはどちらを入れる？" },
+      { type: "p", text: "Microsoftが公開した解析結果のJSONを読み、請求番号INV-100の金額を照合しました。小計100ドルと税10ドルを足すと、今回請求額は110ドルです。前回までの未払残高500ドルを加えると、支払残高は610ドルになります。どちらの金額を使うかは、台帳の列が何を集計するかで決まります。" },
+      { type: "table", caption: "公式サンプルの保存済み出力から読み取った値。今回のサービス実行や日本語帳票の精度測定は行っていません。", head: ["台帳の列", "モデルの項目", "サンプル値"], rows: [
+        ["請求番号", "InvoiceId", "INV-100"],
+        ["今回請求額（税込）", "InvoiceTotal", "110.00 USD"],
+        ["前回までの未払残高", "PreviousUnpaidBalance", "500.00 USD"],
+        ["支払残高", "AmountDue", "610.00 USD"],
+      ] },
+      { type: "link", href: "https://github.com/Azure-Samples/document-intelligence-code-samples/blob/main/Data/invoice/sample-invoice-output.json", label: "Microsoftの公開サンプルで金額を確認する", body: "ファイル内でInvoiceTotalとAmountDueを検索すると、元の保存値を確認できます。旧版の出力例のため、現行版とはJSONの構造が異なります。" },
+      { type: "h2", id: "try", text: "日本語の請求書1枚で、台帳の下書きを作る手順" },
+      { type: "steps", items: [
+        { title: "金額を照合できるテスト用PDFを作る", body: "例えば1ページに「請求書番号 TEST-001／今回請求額 11,000円／前回繰越額 5,000円／差引ご請求額 16,000円」と記載します。これは練習用の入力例です。英文サンプルとは別に、自社の帳票で使う見出しを試せます。" },
+        { title: "請求書モデルで解析する", body: "AzureサブスクリプションのDocument Intelligenceリソースを用意し、Document Intelligence Studioの「請求書」でPDFを選んで解析します。モデルIDはprebuilt-invoiceです。自由文の指示を入力する代わりに、帳票に合うモデルを選びます。" },
+        { title: "値を選び、PDF上の該当箇所を確認する", body: "InvoiceTotalが今回請求額、AmountDueが差引ご請求額の欄を指しているか見ます。テスト例の照合値はそれぞれ11,000円と16,000円です。PDFの見出しと対応する値だけを台帳へ移します。" },
+      ] },
+      { type: "h2", id: "missing", text: "繰越の記載がない請求書はどう扱う？" },
+      { type: "p", text: "抽出できなかった残高を一律に0円とすると、「原本に記載がない」と「原本に0円とある」を区別できません。台帳には金額列のほかに確認状態と原本へのリンクを用意し、該当欄が見つからない行は空欄のまま原本確認へ回します。値引きや入金済み額がある帳票では、その調整額も見ないと合計は一致しません。" },
+      { type: "p", text: "Microsoftの対応言語表には請求書モデルの日本語が掲載されています。無償枠F0でも試せますが、入力ファイルは4 MBまでで、解析対象は先頭2ページです。3ページ目に合計がある帳票では、無料枠の結果だけで抽出の成否を判断できません。仕様の確認日は2026年12月16日です。" },
+      { type: "link", href: "https://learn.microsoft.com/ja-jp/azure/ai-services/document-intelligence/prebuilt/invoice?view=doc-intel-4.0.0", label: "Microsoft Learnで請求書モデルの操作と入力条件を確認する", body: "Studioでの試用手順、対応する入力形式、プラン別の制限が掲載されています。" },
+      { type: "link", href: "https://learn.microsoft.com/ja-jp/azure/ai-services/document-intelligence/language-support/prebuilt?view=doc-intel-4.0.0", label: "Microsoft Learnのモデル別対応言語", body: "請求書モデルの欄で、処理したい帳票の言語を確認できます。" },
+      { type: "link", href: "/ai", label: "帳票の抽出結果を自社の業務に組み込む", body: "台帳への転記や担当者の確認画面までつなぐ場合の、エビスソフトのAI機能開発をご案内します。" },
+    ],
+    faqs: [
+      { question: "AIが読み取った金額はそのまま支払予定表に使えますか？", answer: "原本に記載された金額の意味と通貨を確認してください。今回請求額と繰越込みの残高では対象期間が違い、原本発行後の入金は別途照合が必要です。" },
+    ],
+    related: ["/ai", "/web"],
+  },
   /* ------------------------------------------------------------------ */
   {
     slug: "ai-web-seisaku",
