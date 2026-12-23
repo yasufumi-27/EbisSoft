@@ -66,6 +66,53 @@ export type Column = {
 };
 
 export const columns: Column[] = [
+  {
+    slug: "amazon-transcribe-meeting-speakers",
+    title: "日本語の会議録音を話者別に文字起こしするには？ Amazon Transcribeで議事録の担当者を確かめる",
+    shortTitle: "会議録音を話者別に文字起こしする",
+    metaTitle: "Amazon Transcribeで日本語会議を話者別に文字起こしする方法",
+    description: "1本のマイクで録った2人の会議を題材に、Amazon Transcribeの話者分離を設定する手順と出力例を紹介。録音の該当秒数に戻り、依頼した人と実際に引き受けた人を区別して議事録に転記します。",
+    question: "2人の打ち合わせを録音しました。誰が何を引き受けたか、後から確かめる方法はありますか？",
+    answer: "Amazon Transcribeのバッチ文字起こしで日本語を選び、話者分離を有効にすると、発言区間に話者ラベルと開始・終了時刻が付きます。録音の自己紹介でラベルと名前を対応させ、依頼と返答を続けて聞けば、担当者と期限を根拠の発言にひも付けて議事録に残せます。",
+    keywords: ["Amazon Transcribe 話者分離", "日本語 会議 文字起こし", "議事録 担当者"],
+    published: "2026-12-23",
+    updated: "2026-12-23",
+    category: "AI活用",
+    icon: "sparkles",
+    readMinutes: 3,
+    body: [
+      { type: "h2", id: "sample", text: "話者ラベルを見ると、録音のどこに戻れるか" },
+      { type: "p", text: "AWSが公開している2人の英語音声の解析結果を読み込み、発言区間を取り出しました。最初の人が長く電話を待ったと伝え、次の人がそれに応じています。全文表示では続いて見える2文が、出力のspeaker_labelsでは次のように分かれます。" },
+      { type: "table", caption: "AWSの公開済みJSONを読み取った結果。時刻は音声の先頭からの秒数です。", head: ["出力の話者ラベル", "開始", "終了"], rows: [
+        ["spk_0", "4.87秒", "6.88秒"],
+        ["spk_1", "8.49秒", "9.24秒"],
+      ] },
+      { type: "link", href: "https://docs.aws.amazon.com/transcribe/latest/dg/diarization-output-batch.html", label: "AWSのサンプル出力を見る", body: "resultsの中のspeaker_labelsを開くと、同じ2区間を確認できます。" },
+      { type: "h2", id: "settings", text: "1本のマイクで録った日本語会議の設定" },
+      { type: "steps", items: [
+        { title: "録音を用意する", body: "練習なら2人が冒頭で名乗り、依頼と返事を一往復だけ録ります。AWSで処理できる音声をAmazon S3に置き、文字起こしジョブから読み取れるようにします。" },
+        { title: "言語と話者数を設定する", body: "Amazon Transcribeのコンソールでバッチの文字起こしジョブを作り、入力にS3の音声を指定します。言語は日本語（ja-JP）、話者分離を有効にし、この例では最大話者数を2にします。" },
+        { title: "該当区間を聞き直す", body: "完了後に結果のJSONを開き、全文と話者別の区間を確認します。自己紹介が入る区間を再生し、ラベルと実名の対応をこの録音のために記録します。次の会議では改めて対応を確かめます。" },
+      ] },
+      { type: "h2", id: "minutes", text: "「金曜までにお願いします」と言ったのは担当者か" },
+      { type: "note", title: "練習用の入力例", body: "営業の佐藤「見積書を金曜までにお願いできますか」。制作の田中「木曜に下書きを送ります。金曜の提出は佐藤さんにお願いしてもいいですか」。佐藤「はい、提出は私がします」。" },
+      { type: "p", text: "この台詞から議事録に残す作業は2件あります。以下は台詞を人が読んで作った照合例です。日本語音声での認識結果や精度を示すものではありません。" },
+      { type: "table", caption: "転記後の議事録例", head: ["作業", "担当者", "期限を確認できる発言"], rows: [
+        ["見積書の下書きを送る", "制作・田中", "田中が木曜に送ると返答"],
+        ["見積書を提出する", "営業・佐藤", "田中が金曜の提出を依頼し、佐藤が承諾"],
+      ] },
+      { type: "p", text: "「お願いします」だけを拾うと、依頼した人の名前を作業担当者にしてしまいます。発言が重なる箇所や返事が聞き取れない箇所は、時刻を残し、担当を確定する前に参加者に確認します。話者ラベルだけで参加者の実名や依頼の承諾は確定できません。" },
+      { type: "h2", id: "cost", text: "日本語の対応と利用料金" },
+      { type: "p", text: "日本語はバッチ文字起こしの対応言語です。標準の文字起こしは音声時間に応じた従量課金で、利用リージョンの単価を確認できます。課金対象のジョブを起動する前でも、上の公開JSONを使って議事録への転記手順を試せます。公式資料の確認日は2026年12月23日です。" },
+      { type: "link", href: "https://docs.aws.amazon.com/ja_jp/transcribe/latest/dg/diarization.html", label: "AWS公式ガイドで話者分離の設定を確認する", body: "コンソールの操作とバッチ出力の読み方を参照できます。" },
+      { type: "link", href: "https://docs.aws.amazon.com/ja_jp/transcribe/latest/dg/supported-languages.html", label: "Amazon Transcribeの対応言語", body: "日本語の言語コードと利用できる処理方式を確認できます。" },
+      { type: "link", href: "https://aws.amazon.com/jp/transcribe/pricing/", label: "Amazon Transcribeの料金", body: "録音時間から費用を見積もる際は、利用するリージョンと処理方式を選びます。" },
+    ],
+    faqs: [
+      { question: "話者ごとにマイクを分ける必要はありますか？", answer: "話者分離は、1つの音声チャンネルに複数人の声が入っている場合に使えます。参加者ごとに独立したチャンネルへ録音済みなら、入力の構成に合わせてチャンネル識別も選べます。" },
+    ],
+    related: ["/ai", "/demo"],
+  },
   /* ------------------------------------------------------------------ */
   {
     slug: "ai-web-seisaku",
